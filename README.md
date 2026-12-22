@@ -13,23 +13,33 @@ A Linux autoclicker with a graphical interface, inspired by GS Auto Clicker
 toggle it on/off, and it works even while another window (or game) has
 focus.
 
+### Features
+
+- **Interval** in hours, minutes, seconds and milliseconds, with an optional
+  random variation (± ms).
+- **Left, right or middle button**; single, double or triple click.
+- **Repeat** a set number of times or until stopped.
+- **Cursor position**: current location, a fixed point (picked on screen) or
+  a **recorded sequence** of clicks, replayed with the original timing.
+- **Global hotkey**, always on top, click counter, and settings remembered
+  between runs.
+- **Minimize, maximize and close buttons that work on tiling compositors**
+  (made for Hyprland, e.g. the Caelestia shell).
+
 ### How it works
 
-- **UI**: Tkinter, with a custom title bar (minimize, close, drag) since
-  many Wayland compositors don't draw any decoration on Tk/XWayland windows.
-- **Simulated clicks**: via [`ydotool`](https://github.com/ReimuNotMoe/ydotool),
-  which works on both X11 and Wayland.
-- **Global hotkey**: reads the keyboard directly via
-  [`python-evdev`](https://github.com/gvalkov/python-evdev), so it works
-  even without focus on the AutoClicker window.
-- **Dragging the window**: uses `hyprctl cursorpos` when available
-  (Hyprland), because querying the cursor position via X11 while the
-  window itself is being moved causes a coordinate-corruption bug on
-  Wayland compositors (the window "teleports" instead of smoothly
-  following the mouse). On other environments it falls back to a plain
-  X11 query (`winfo_pointerx/y`), which works fine on native X11 but may
-  not be perfectly smooth on other Wayland compositors — untested outside
-  of Hyprland.
+- **UI**: Tkinter, with its own title bar, since tiling compositors don't
+  draw one. On Hyprland, sway and i3 the window asks to open floating.
+- **Simulated clicks**: events are sent straight to the `ydotoold` socket
+  ([`ydotool`](https://github.com/ReimuNotMoe/ydotool)), on X11 and Wayland.
+- **Global hotkey and recording**: read from the input devices via
+  [`python-evdev`](https://github.com/gvalkov/python-evdev), so they work
+  without focus on the AutoClicker window.
+- **Hyprland**: dragging, maximizing, minimizing and cursor position go
+  through its control socket (both the Lua and the older syntax). Hyprland
+  has no "minimize", so the window is moved to the special workspace
+  `special:minimized`; **open AutoClicker again from the menu to bring it
+  back**.
 
 ### Installation
 
@@ -58,15 +68,24 @@ Install manually: `tk` (Python's Tcl/Tk bindings), `python-evdev` (or
 `pip install --user evdev`), and `ydotool`. Then run steps 2-4 from
 `install.sh` by hand (see the script).
 
+### Updating
+
+Run `git pull` in the folder you cloned and reopen AutoClicker.
+
 ### Usage
 
 Open it from the application menu ("AutoClicker") or run `./run.sh`.
 
-- **Interval between clicks (ms)**: lower = faster clicking (100ms = 10
-  clicks/second).
-- **Hotkey**: click the button and press the key you want (default: `F6`).
-  Works from any window, not just while AutoClicker is focused.
-- **Dragging the window**: click and hold the dark title bar at the top.
+- **Hotkey**: click the button and press the key you want (default: `F6`;
+  `Esc` cancels). It starts and stops from any window.
+- **Fixed point**: click "Escolher", then click the target, or point at it
+  and press the hotkey (which doesn't click anything).
+- **Sequence**: click "Gravar", click wherever you want, and press the hotkey
+  to finish. The interval becomes the pause between repetitions. Touchpad
+  taps aren't recorded, only physical button presses.
+
+Fixed point and sequence need Hyprland or native X11: other Wayland
+compositors don't let programs read or set the cursor position.
 
 ### Requirements
 
@@ -88,23 +107,33 @@ Um autoclicker para Linux com interface grafica, inspirado no GS Auto Clicker
 atalho para ligar/desligar, e ela funciona mesmo com outra janela (ou jogo)
 em foco.
 
+### Funções
+
+- **Intervalo** em horas, minutos, segundos e milissegundos, com variação
+  aleatória opcional (± ms).
+- **Botão esquerdo, direito ou do meio**; clique simples, duplo ou triplo.
+- **Repetir** um número de vezes ou até parar.
+- **Posição do cursor**: local atual, ponto fixo (escolhido na tela) ou uma
+  **sequência gravada** de cliques, repetida com os tempos originais.
+- **Tecla de atalho global**, sempre no topo, contador de cliques e
+  configurações salvas entre uma abertura e outra.
+- **Botões de minimizar, maximizar e fechar que funcionam em compositores de
+  tiles** (feito para o Hyprland, por exemplo com o Caelestia Shell).
+
 ### Como funciona
 
-- **Interface**: Tkinter, com uma barra de titulo customizada (minimizar,
-  fechar, arrastar) ja que muitos compositores Wayland nao desenham
-  decoracao nenhuma em janelas Tk/XWayland.
-- **Clique simulado**: via [`ydotool`](https://github.com/ReimuNotMoe/ydotool),
-  que funciona tanto em X11 quanto em Wayland.
-- **Tecla de atalho global**: le o teclado diretamente via
-  [`python-evdev`](https://github.com/gvalkov/python-evdev), entao funciona
-  mesmo sem foco na janela do AutoClicker.
-- **Arrastar a janela**: usa `hyprctl cursorpos` quando disponivel (Hyprland),
-  pois consultar a posicao do cursor via X11 enquanto a propria janela esta
-  sendo movida causa um bug de coordenadas erradas em compositores Wayland
-  (a janela "teleporta" em vez de seguir o mouse suavemente). Em outros
-  ambientes, cai para uma consulta X11 padrao (`winfo_pointerx/y`), que
-  funciona bem em X11 nativo mas pode nao ser perfeitamente suave em outros
-  compositores Wayland — nao testado fora do Hyprland.
+- **Interface**: Tkinter, com barra de título própria, já que compositores de
+  tiles não desenham uma. No Hyprland, sway e i3 a janela pede para abrir
+  flutuando.
+- **Clique simulado**: os eventos vão direto para o socket do `ydotoold`
+  ([`ydotool`](https://github.com/ReimuNotMoe/ydotool)), em X11 e Wayland.
+- **Tecla de atalho e gravação**: lidas dos dispositivos de entrada via
+  [`python-evdev`](https://github.com/gvalkov/python-evdev), então funcionam
+  sem foco na janela do AutoClicker.
+- **Hyprland**: arrastar, maximizar, minimizar e a posição do cursor passam
+  pelo socket de controle dele (sintaxe Lua e a antiga). O Hyprland não tem
+  "minimizar", então a janela vai para a área especial `special:minimized`;
+  **abra o AutoClicker de novo pelo menu para trazê-la de volta**.
 
 ### Instalacao
 
@@ -133,16 +162,24 @@ Instale manualmente: `tk` (bindings Tcl/Tk para Python), `python-evdev` (ou
 `pip install --user evdev`), e `ydotool`. Depois rode os passos 2-4 do
 `install.sh` manualmente (veja o script).
 
+### Atualizar
+
+Rode `git pull` na pasta que você clonou e abra o AutoClicker de novo.
+
 ### Uso
 
 Abra pelo menu de aplicativos ("AutoClicker") ou rode `./run.sh`.
 
-- **Intervalo entre cliques (ms)**: quanto menor, mais rapido clica (100ms
-  = 10 cliques/segundo).
-- **Tecla de atalho**: clique no botao e aperte a tecla desejada (padrao:
-  `F6`). Funciona em qualquer janela, nao so quando o AutoClicker esta em
-  foco.
-- **Arrastar a janela**: clique e segure a barra de titulo escura no topo.
+- **Tecla de atalho**: clique no botão e aperte a tecla desejada (padrão:
+  `F6`; `Esc` cancela). Inicia e para a partir de qualquer janela.
+- **Ponto fixo**: clique em "Escolher" e depois no alvo, ou aponte para ele e
+  aperte a tecla de atalho (que não clica em nada).
+- **Sequência**: clique em "Gravar", clique onde quiser e aperte a tecla de
+  atalho para terminar. O intervalo vira a pausa entre as repetições. Toques
+  no touchpad não são gravados, só cliques de botão físico.
+
+Ponto fixo e sequência precisam do Hyprland ou de X11 nativo: outros
+compositores Wayland não deixam programas ler nem mudar a posição do cursor.
 
 ### Requisitos
 
