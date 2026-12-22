@@ -60,7 +60,9 @@ Type=Application
 Name=AutoClicker
 Comment=Autoclicker configuravel com tecla de atalho, estilo GS Auto Clicker
 Exec=$SCRIPT_DIR/run.sh
+Icon=input-mouse
 Terminal=false
+StartupWMClass=Autoclicker
 Categories=Utility;
 EOF
 
